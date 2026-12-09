@@ -2,13 +2,33 @@
 
 A full-stack college mini project developed using **Java, Spring Boot, Spring Data JPA, MySQL, Bootstrap 5 and JavaScript** to manage employee records efficiently.
 
+## Live Application
+
+**Deployment Status:** Successfully Deployed
+
+**[Click Here to Access Employee Management System](https://bookish-goldfish-p7r7655rjpwvhr7rw-8080.app.github.dev/)**
+
+**Hosting Platform:** GitHub Codespaces
+
+> Note: The application is accessible while the GitHub Codespace and Spring Boot server are running.
+
 ## Project Screenshots
 
 ### Screenshot 1 – Dashboard
 
-### Screenshot 2 – Employee Management
+![Dashboard](src/main/Dashboard.png.png)
 
-### Screenshot 3 – Employee Reports
+### Screenshot 2 – Add Employee
+
+![Add Employee](src/main/Add.png.png)
+
+### Screenshot 3 – Employee Management
+
+![Employee Management](src/main/Employees.png.png)
+
+### Screenshot 4 – Employee Reports
+
+![Employee Reports](src/main/Reports.png.png)
 
 ## 1. Introduction
 
@@ -25,6 +45,7 @@ The system also provides a dashboard displaying employee statistics and generate
 - Provide employee search and reporting functionality.
 - Implement input validation and error handling.
 - Develop a responsive and user-friendly dashboard.
+- Deploy the application using cloud hosting.
 
 ## 3. Technologies Used
 
@@ -44,6 +65,7 @@ The system also provides a dashboard displaying employee statistics and generate
 | Postman | API testing |
 | Git and GitHub | Version control |
 | Docker | Containerization |
+| GitHub Codespaces | Cloud deployment |
 
 ## 4. System Architecture
 
@@ -282,9 +304,10 @@ Employee_Management_System/
 | Communications link failure | Start the MySQL server |
 | Port 8080 already in use | Stop the other application or change the port |
 | Maven dependency error | Update the Maven project |
-| Java version error | Configure JDK 17 |
+| Java version error | Configure JDK 17 or a compatible Java version |
 | Unknown database | Create the employee_db database |
 | Frontend not loading | Check whether Spring Boot is running |
+| Public URL not accessible | Start Codespace and verify port visibility |
 
 ## 17. Future Enhancements
 
@@ -295,13 +318,58 @@ Employee_Management_System/
 - Department management.
 - Export employee reports to PDF and Excel.
 - Email notifications.
-- Cloud deployment.
+- Permanent cloud hosting.
 
-## 18. Live Project Link
+## 18. Live Project Link and Deployment
 
-Deployment Status: Pending
+The Employee Management System has been deployed using GitHub Codespaces with a Docker-based MySQL database.
 
-The public application URL will be added after successful deployment.
+### Deployment Details
+
+| Configuration | Details |
+|---|---|
+| Hosting Platform | GitHub Codespaces |
+| Backend Framework | Spring Boot |
+| Database | MySQL |
+| Database Container | Docker |
+| Application Server | Apache Tomcat |
+| Application Port | 8080 |
+| Protocol | HTTPS |
+| Deployment Status | Successfully Deployed |
+| Hosting Type | Temporary Cloud Hosting |
+
+### Access the Live Application
+
+**[🌐 Launch Employee Management System](https://bookish-goldfish-p7r7655rjpwvhr7rw-8080.app.github.dev/)**
+
+### Source Code Repository
+
+**[GitHub – Employee Management System](https://github.com/likithc67-rgb/Employee_Management_System)**
+
+The application can be accessed from another computer, laptop or mobile device while the cloud server is running.
+
+### Cloud Deployment Architecture
+
+```text
+         User / Web Browser
+                  |
+                  v
+          Public HTTPS URL
+                  |
+                  v
+           GitHub Codespaces
+                  |
+                  v
+       Spring Boot Application
+             (Port 8080)
+                  |
+                  v
+        Docker MySQL Container
+             (Port 3306)
+                  |
+                  v
+             employee_db
+```
 
 ## 19. Developer
 
@@ -309,6 +377,14 @@ The public application URL will be added after successful deployment.
 
 B.Tech – Computer Science and Engineering
 
+**GitHub Profile:** [likithc67-rgb](https://github.com/likithc67-rgb)
+
 ## 20. Conclusion
 
 The Employee Management System demonstrates full-stack web application development using Java Spring Boot and MySQL. It provides an efficient solution for managing employee records while demonstrating REST API development, database integration, layered architecture and frontend development.
+
+The application has also been deployed using GitHub Codespaces, enabling remote access through a public HTTPS URL while the cloud server is running.
+
+---
+
+**Developed by Likith C Kanth | Employee Management System | Academic Mini Project**
