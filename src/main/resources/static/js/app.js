@@ -14,6 +14,61 @@ let pendingUpdateData = null;
 
 
 // ======================================
+// INITIALIZATION
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    loadEmployees();
+
+    setupEmployeeNameValidation();
+
+    document.getElementById("employeeForm")
+        .addEventListener("submit", handleEmployeeSubmit);
+
+    document.getElementById("searchInput")
+        .addEventListener("input", renderEmployees);
+
+});
+
+
+// ======================================
+// EMPLOYEE NAME VALIDATION
+// ======================================
+
+function setupEmployeeNameValidation() {
+
+    const nameInput = document.getElementById("empName");
+
+    // Block invalid characters immediately.
+    nameInput.addEventListener("input", function () {
+
+        let value = this.value;
+
+        // Allow only A-Z, a-z and spaces.
+        value = value.replace(/[^a-zA-Z ]/g, "");
+
+        // Prevent spaces at the beginning.
+        value = value.replace(/^\s+/, "");
+
+        // Prevent multiple consecutive spaces.
+        value = value.replace(/\s{2,}/g, " ");
+
+        this.value = value;
+
+    });
+
+    // Trim unnecessary spaces when leaving the field.
+    nameInput.addEventListener("blur", function () {
+
+        this.value = this.value.trim();
+
+    });
+
+}
+
+
+// ======================================
 // NAVIGATION
 // ======================================
 
@@ -21,21 +76,29 @@ function showSection(sectionId, clickedLink) {
 
     document.querySelectorAll(".main-content section")
         .forEach(section => {
+
             section.classList.add("d-none");
+
         });
 
-    document.getElementById(sectionId).classList.remove("d-none");
+    document.getElementById(sectionId)
+        .classList.remove("d-none");
 
     document.querySelectorAll(".sidebar .nav-link")
         .forEach(link => {
+
             link.classList.remove("active");
+
         });
 
     clickedLink.classList.add("active");
 
     if (sectionId === "dashboard" || sectionId === "employees") {
+
         loadEmployees();
+
     }
+
 }
 
 
@@ -64,6 +127,7 @@ function showAlert(message, type = "success") {
         top: 0,
         behavior: "smooth"
     });
+
 }
 
 
@@ -82,6 +146,7 @@ function escapeHtml(value) {
         "'": "&#39;"
 
     })[character]);
+
 }
 
 
@@ -98,13 +163,19 @@ async function handleResponse(response) {
         throw new Error(
             message || `Request failed: ${response.status}`
         );
+
     }
 
     if (response.status === 204) {
+
         return null;
+
     }
 
-    return response.json();
+    const text = await response.text();
+
+    return text ? JSON.parse(text) : null;
+
 }
 
 
@@ -118,7 +189,9 @@ async function loadEmployees() {
 
         const response = await fetch(API);
 
-        employees = await handleResponse(response);
+        const data = await handleResponse(response);
+
+        employees = Array.isArray(data) ? data : [];
 
         renderEmployees();
 
@@ -127,7 +200,9 @@ async function loadEmployees() {
     } catch (error) {
 
         showAlert(error.message, "danger");
+
     }
+
 }
 
 
@@ -163,6 +238,7 @@ function renderEmployees() {
         `;
 
         return;
+
     }
 
     filteredEmployees.forEach(employee => {
@@ -198,7 +274,9 @@ function renderEmployees() {
 
             </tr>
         `;
+
     });
+
 }
 
 
@@ -252,7 +330,9 @@ function updateDashboard() {
 
             </tr>
         `;
+
     });
+
 }
 
 
@@ -268,115 +348,166 @@ function openAddForm() {
         .scrollIntoView({
             behavior: "smooth"
         });
+
 }
 
 
 // ======================================
-// ADD / UPDATE EMPLOYEE FORM
+// GET SELECTED GENDER
 // ======================================
 
-document.getElementById("employeeForm")
-    .addEventListener("submit", function(event) {
+function getSelectedGender() {
 
-        event.preventDefault();
+    const selected = document.querySelector(
+        'input[name="gender"]:checked'
+    );
 
-        const empno = document.getElementById("empno").value;
+    return selected ? selected.value : "";
 
-        const employee = {
+}
 
-            empName: document.getElementById("empName")
-                .value.trim(),
 
-            doj: document.getElementById("doj").value,
+// ======================================
+// SET SELECTED GENDER
+// ======================================
 
-            gender: document.getElementById("gender").value,
+function setSelectedGender(gender) {
 
-            bsalary: Number(
-                document.getElementById("bsalary").value
-            )
+    document.querySelectorAll('input[name="gender"]')
+        .forEach(radio => {
+
+            radio.checked = radio.value === gender;
+
+        });
+
+}
+
+
+// ======================================
+// ADD / UPDATE FORM SUBMISSION
+// ======================================
+
+function handleEmployeeSubmit(event) {
+
+    event.preventDefault();
+
+    const empno = document.getElementById("empno").value;
+
+    const employeeName = document.getElementById("empName")
+        .value.trim();
+
+    const employee = {
+
+        empName: employeeName,
+
+        doj: document.getElementById("doj").value,
+
+        gender: getSelectedGender(),
+
+        bsalary: Number(
+            document.getElementById("bsalary").value
+        )
+
+    };
+
+
+    // NAME VALIDATION
+
+    if (
+        !employee.empName ||
+        !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(employee.empName) ||
+        employee.empName.length > 100
+    ) {
+
+        showAlert(
+            "Employee name must contain only English letters and spaces.",
+            "danger"
+        );
+
+        return;
+
+    }
+
+
+    // OTHER FIELD VALIDATION
+
+    if (
+
+        !employee.doj ||
+        !employee.gender ||
+        !Number.isFinite(employee.bsalary) ||
+        employee.bsalary <= 0 ||
+        employee.bsalary > 99999999.99
+
+    ) {
+
+        showAlert(
+            "Please enter valid employee details.",
+            "danger"
+        );
+
+        return;
+
+    }
+
+
+    // JOINING DATE VALIDATION
+
+    const today = new Date();
+
+    const currentDate = [
+
+        today.getFullYear(),
+
+        String(today.getMonth() + 1).padStart(2, "0"),
+
+        String(today.getDate()).padStart(2, "0")
+
+    ].join("-");
+
+
+    if (employee.doj > currentDate) {
+
+        showAlert(
+            "Joining date cannot be in the future.",
+            "danger"
+        );
+
+        return;
+
+    }
+
+
+    // UPDATE CONFIRMATION
+
+    if (empno) {
+
+        pendingUpdateData = {
+
+            empno: empno,
+
+            employee: employee
 
         };
 
+        document.getElementById("updateModal").style.display = "flex";
 
-        // Validate fields
+        document.getElementById("confirmUpdateButton").focus();
 
-        if (
+        return;
 
-            !employee.empName ||
-            employee.empName.length > 100 ||
-            !employee.doj ||
-            !employee.gender ||
-            !Number.isFinite(employee.bsalary) ||
-            employee.bsalary <= 0 ||
-            employee.bsalary > 99999999.99
-
-        ) {
-
-            showAlert(
-                "Please enter valid employee details.",
-                "danger"
-            );
-
-            return;
-        }
+    }
 
 
-        // Validate joining date
+    // ADD CONFIRMATION
 
-        const today = new Date();
+    pendingAddData = employee;
 
-        const currentDate = [
+    document.getElementById("addModal").style.display = "flex";
 
-            today.getFullYear(),
+    document.getElementById("confirmAddButton").focus();
 
-            String(today.getMonth() + 1).padStart(2, "0"),
-
-            String(today.getDate()).padStart(2, "0")
-
-        ].join("-");
-
-
-        if (employee.doj > currentDate) {
-
-            showAlert(
-                "Joining date cannot be in the future.",
-                "danger"
-            );
-
-            return;
-        }
-
-
-        // ======================================
-        // UPDATE CONFIRMATION
-        // ======================================
-
-        if (empno) {
-
-            pendingUpdateData = {
-                empno: empno,
-                employee: employee
-            };
-
-            document.getElementById("updateModal").style.display = "flex";
-
-            document.getElementById("confirmUpdateButton").focus();
-
-            return;
-        }
-
-
-        // ======================================
-        // ADD CONFIRMATION
-        // ======================================
-
-        pendingAddData = employee;
-
-        document.getElementById("addModal").style.display = "flex";
-
-        document.getElementById("confirmAddButton").focus();
-
-    });
+}
 
 
 // ======================================
@@ -522,7 +653,7 @@ function editEmployee(empno) {
 
     const employee = employees.find(
 
-        item => item.empno === empno
+        item => Number(item.empno) === Number(empno)
 
     );
 
@@ -538,8 +669,7 @@ function editEmployee(empno) {
     document.getElementById("doj").value =
         employee.doj;
 
-    document.getElementById("gender").value =
-        employee.gender;
+    setSelectedGender(employee.gender);
 
     document.getElementById("bsalary").value =
         employee.bsalary;
@@ -565,7 +695,7 @@ function deleteEmployee(empno) {
 
     const employee = employees.find(
 
-        item => item.empno === empno
+        item => Number(item.empno) === Number(empno)
 
     );
 
@@ -663,6 +793,10 @@ function resetForm() {
     document.getElementById("formTitle").textContent =
         "Add New Employee";
 
+    pendingAddData = null;
+
+    pendingUpdateData = null;
+
 }
 
 
@@ -680,17 +814,14 @@ function renderReport(data) {
 
         table.innerHTML = `
             <tr>
-
                 <td colspan="5" class="text-center">
-
                     No matching employees found
-
                 </td>
-
             </tr>
         `;
 
         return;
+
     }
 
 
@@ -713,6 +844,7 @@ function renderReport(data) {
 
             </tr>
         `;
+
     });
 
 }
@@ -752,9 +884,11 @@ async function experienceReport() {
 
     const years = document.getElementById("years").value;
 
-    if (years === "" ||
+    if (
+        years === "" ||
         !Number.isInteger(Number(years)) ||
-        Number(years) < 0) {
+        Number(years) < 0
+    ) {
 
         showAlert("Enter a valid number of years.", "warning");
 
@@ -823,73 +957,3 @@ async function runReport(url) {
     }
 
 }
-
-
-// ======================================
-// CLOSE MODALS WHEN CLICKING OUTSIDE
-// ======================================
-
-document.getElementById("addModal")
-    .addEventListener("click", function(event) {
-
-        if (event.target === this) {
-            closeAddModal();
-        }
-
-    });
-
-
-document.getElementById("deleteModal")
-    .addEventListener("click", function(event) {
-
-        if (event.target === this) {
-            closeDeleteModal();
-        }
-
-    });
-
-
-document.getElementById("updateModal")
-    .addEventListener("click", function(event) {
-
-        if (event.target === this) {
-            closeUpdateModal();
-        }
-
-    });
-
-
-// ======================================
-// CLOSE MODALS USING ESCAPE KEY
-// ======================================
-
-document.addEventListener("keydown", function(event) {
-
-    if (event.key === "Escape") {
-
-        if (document.getElementById("addModal").style.display === "flex") {
-            closeAddModal();
-        }
-
-        if (document.getElementById("deleteModal").style.display === "flex") {
-            closeDeleteModal();
-        }
-
-        if (document.getElementById("updateModal").style.display === "flex") {
-            closeUpdateModal();
-        }
-
-    }
-
-});
-
-
-// ======================================
-// INITIAL APPLICATION LOAD
-// ======================================
-
-document.addEventListener("DOMContentLoaded", function() {
-
-    loadEmployees();
-
-});
