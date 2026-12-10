@@ -14,7 +14,7 @@ A full-stack college mini project developed using **Java, Spring Boot, Spring Da
 
 ---
 
-## 📸 Project Screenshots
+##  Project Screenshots
 
 ### Screenshot 1 – Dashboard
 
